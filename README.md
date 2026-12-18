@@ -2,7 +2,7 @@
 
 **Did a teammate say yes, turn down the request, or leave it open?** Reply in Context reads an English invitation or task request alongside the reply. It separates the decision from the tone, quotes the relevant words and suggests a low-pressure response.
 
-[▶ Watch the 1:43 demo](https://github.com/SeanWan514/reply-in-context/raw/refs/heads/main/docs/WOC224_ReplyInContext_Demo.mp4) · [📄 Read the report](https://github.com/SeanWan514/reply-in-context/blob/main/docs/WOC224_ReplyInContext_Report.pdf) · [⬇ Download the prototype](https://github.com/SeanWan514/reply-in-context/raw/refs/heads/main/docs/WOC224_ReplyInContext_Prototype.zip) · [Demo transcript](results/demo/transcript.md)
+[▶ Watch the 1:43 demo](https://raw.githubusercontent.com/SeanWan514/reply-in-context/main/docs/WOC224_ReplyInContext_Demo.mp4) · [📄 Read the report](https://github.com/SeanWan514/reply-in-context/blob/main/docs/WOC224_ReplyInContext_Report.pdf) · [⬇ Download the prototype](https://raw.githubusercontent.com/SeanWan514/reply-in-context/main/docs/WOC224_ReplyInContext_Prototype.zip) · [Demo transcript](results/demo/transcript.md)
 
 > “Thanks for including me! I have a lab from three to five.”
 
@@ -11,14 +11,14 @@
 | Can you rehearse with us at **four**? | Likely declines | Positive | The lab overlaps rehearsal. |
 | Can you rehearse with us at **six**? | Unclear | Positive | The lab ends first. The writer still hasn’t committed. |
 
-[![Recorded Gradio session showing the four o’clock invitation, the exact lab quotation, a positive tone and a likely refusal](docs/rehearsal.png)](https://github.com/SeanWan514/reply-in-context/raw/refs/heads/main/docs/WOC224_ReplyInContext_Demo.mp4)
+[![Recorded Gradio session showing the four o’clock invitation, the exact lab quotation, a positive tone and a likely refusal](docs/rehearsal.png)](https://raw.githubusercontent.com/SeanWan514/reply-in-context/main/docs/WOC224_ReplyInContext_Demo.mp4)
 
 *Sean Wan and Kaishen Zhang · WOC 224 · Duke Kunshan University · Fall 2026*
 
 ## 🔎 Explore the project in two minutes
 
-1. **Watch the recording.** At 0:04, change the rehearsal time. At 0:28, watch a speaker offer to make charts. At 0:41, try a conditional invitation. At 0:54, a student complains about a queue and still agrees to pick up name tags. At 1:12, see three safeguards in action. The video has captions and no audio.
-2. **Open the offline casebook.** Extract the [prototype ZIP](https://github.com/SeanWan514/reply-in-context/raw/refs/heads/main/docs/WOC224_ReplyInContext_Prototype.zip) and double-click `Casebook.html`. No installation, account or network connection is needed. The casebook lets you inspect saved results. The live application below accepts new messages.
+1. **Watch the recording.** At 0:04, the rehearsal time changes. At 0:28, a speaker offers to make charts. At 0:41, a student’s answer depends on a shift swap. At 0:54, a student complains about a queue and still agrees to pick up name tags. Three safeguards follow at 1:12. The video has captions and no audio.
+2. **Open the offline casebook.** Extract the [prototype ZIP](https://raw.githubusercontent.com/SeanWan514/reply-in-context/main/docs/WOC224_ReplyInContext_Prototype.zip) and double-click `Casebook.html`. No installation, account or network connection is needed. The casebook lets you inspect saved results. The live application below accepts new messages.
 3. **Select “Inspect C21.”** Switch between the December 9 and December 18 reference sets. For an example of a wrong inference that prompted a product change, select **8 challenge cases** and open **N07**.
 
 [Two-page evidence appendix](appendix/WOC224_ReplyInContext_Evidence.pdf) · [Case-by-case results](results/comparison.csv) · [Original ratings](data/ratings.csv) · [Test log](results/tests.txt)
@@ -51,7 +51,7 @@ The December 9 pilot used GPT-5.4. The December 18 comparison used Qwen3.6 Plus.
 | December 9 | 24/24 (1.000) | 23/24 (0.958) |
 | December 18 | 24/24 (1.000) | 23/24 (0.958) |
 
-Only the action reference for C21 changed. Both students read “What time does it finish?” as a request for information needed to decide and chose **Pending**. The guide required an explicit condition or promise to confirm and chose **Unclear**. We retained the human judgment. The short prompts and tone predictions differed between runs.
+Only the action reference for C21 changed. Both students read “What time does it finish?” as a request for information needed to decide and chose **Pending**. The guide required an explicit condition or promise to confirm and chose **Unclear**. We retained the human judgment. Four short-prompt actions and two guided tones differed between runs.
 
 [Matched predictions and scores](results/reference_sensitivity.json) · [Four timing probes](results/timing.json) · [December 9 pilot](archive/dec09.json)
 
@@ -82,7 +82,12 @@ Courtesy and length changed together. The test covers one writing-style contrast
 
 ## 🚀 Run locally
 
-We tested Python 3.12 on macOS. Start in the extracted prototype folder or the root of a checkout. To get a small checkout of the latest version, use `git clone --depth 1 https://github.com/SeanWan514/reply-in-context.git`, then `cd reply-in-context`.
+We tested Python 3.12 on macOS. Start in the extracted prototype folder. If you prefer Git, get a small checkout of the latest version.
+
+```sh
+git clone --depth 1 https://github.com/SeanWan514/reply-in-context.git
+cd reply-in-context
+```
 
 **macOS or Linux**
 
