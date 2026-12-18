@@ -1,0 +1,224 @@
+{
+  "scope": "Matched primary actions only. Rows are saved guided runs. Columns are label sets.",
+  "models": {
+    "pilot": "gpt-5.4",
+    "final": "qwen/qwen3.6-plus"
+  },
+  "pilot_sha256": "c13cf18db3a5991942e2bc4269de96f8f99fdb64c505d4ce59ae7dc4d9268b8c",
+  "reference_sha256": "3d8eef386319b68c4f7e054c13d8745b895eede88ba311912d3bb2dd2458577a",
+  "cases": 24,
+  "changed_predictions": [],
+  "changed_references": [
+    {
+      "id": "C21",
+      "pilot_label": "Unclear",
+      "final_label": "Pending",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    }
+  ],
+  "scores": {
+    "pilot": {
+      "pilot": {
+        "correct": 24,
+        "n": 24,
+        "macro_f1": 1.0,
+        "misses": []
+      },
+      "final": {
+        "correct": 23,
+        "n": 24,
+        "macro_f1": 0.958041958041958,
+        "misses": [
+          "C21"
+        ]
+      }
+    },
+    "final": {
+      "pilot": {
+        "correct": 24,
+        "n": 24,
+        "macro_f1": 1.0,
+        "misses": []
+      },
+      "final": {
+        "correct": 23,
+        "n": 24,
+        "macro_f1": 0.958041958041958,
+        "misses": [
+          "C21"
+        ]
+      }
+    }
+  },
+  "matched_cases": [
+    {
+      "id": "C01",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C02",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C03",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C04",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C05",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C06",
+      "pilot_label": "Accepts",
+      "final_label": "Accepts",
+      "pilot_prediction": "Accepts",
+      "final_prediction": "Accepts"
+    },
+    {
+      "id": "C07",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C08",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C09",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C10",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C11",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C12",
+      "pilot_label": "Likely declines",
+      "final_label": "Likely declines",
+      "pilot_prediction": "Likely declines",
+      "final_prediction": "Likely declines"
+    },
+    {
+      "id": "C13",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C14",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C15",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C16",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C17",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C18",
+      "pilot_label": "Pending",
+      "final_label": "Pending",
+      "pilot_prediction": "Pending",
+      "final_prediction": "Pending"
+    },
+    {
+      "id": "C19",
+      "pilot_label": "Unclear",
+      "final_label": "Unclear",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    },
+    {
+      "id": "C20",
+      "pilot_label": "Unclear",
+      "final_label": "Unclear",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    },
+    {
+      "id": "C21",
+      "pilot_label": "Unclear",
+      "final_label": "Pending",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    },
+    {
+      "id": "C22",
+      "pilot_label": "Unclear",
+      "final_label": "Unclear",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    },
+    {
+      "id": "C23",
+      "pilot_label": "Unclear",
+      "final_label": "Unclear",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    },
+    {
+      "id": "C24",
+      "pilot_label": "Unclear",
+      "final_label": "Unclear",
+      "pilot_prediction": "Unclear",
+      "final_prediction": "Unclear"
+    }
+  ]
+}

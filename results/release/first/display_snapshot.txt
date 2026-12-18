@@ -1,0 +1,71 @@
+"""Release safeguards, introduced after the first experiment.
+
+Keep the original prediction immutable. Do not send a draft message anywhere.
+"""
+
+import re
+
+# A report about somebody else's participation does not settle the addressee's.
+OTHER = re.compile(
+    r"(?:(?:my|our) (?:roommate|friend|classmate|partner|teammate|sister|brother|colleague)"
+    r"|he|she|they) (?:has |have |had |is |are |will |can |already |also |just |actually |now )*"
+    r"(?:registered|signed up|joined|enrolled|coming|going|joining|attending|confirmed|"
+    r"attend|go|come|join|booked a (?:spot|seat))(?: too| already)?[.! ]*",
+    re.I,
+)
+ALTERNATIVE = re.compile(
+    r"\b(?:but|though|instead|however)\b.*?\b(?:happy to|love to|I can|I could|can help|glad to)\b", re.I
+)
+EVENT = re.compile(
+    r"\b(?:attend|join|come|meet|dinner|rehears\w*|practice|lunch|party|picnic|walk|call|event)\b", re.I
+)
+TIMING = re.compile(r"\b(?:when|what time|how long|how late|finish|start)\b", re.I)
+
+
+def display_result(raw, request, reply):
+    """Only show next messages drawn from a small set of non-factual, low-pressure options."""
+    if raw["status"] != "ok":
+        return dict(raw)
+    result = dict(raw)
+    if re.search(r"\byou\b", request, re.I) and OTHER.fullmatch(reply.strip()):
+        result.update(
+            action="Unclear",
+            quote=reply.strip(),
+            needs_context=False,
+            why="This describes someone else’s plans. The writer’s own decision is still open.",
+            follow="Thanks for the update. Would you like to join as well?",
+            display_rule="other_person",
+        )
+        return result
+    action = raw["action"]
+    event = EVENT.search(request)
+    if raw["needs_context"]:
+        next_line = "Could you remind me which plan you mean?"
+    elif action == "Accepts":
+        next_line = (
+            "Thanks for confirming. See you then!"
+            if event
+            else "Thanks for taking that on. I appreciate it."
+        )
+    elif action == "Likely declines":
+        next_line = (
+            "Thanks for offering another way to help. I appreciate it."
+            if ALTERNATIVE.search(reply)
+            else "Thanks for letting me know. I appreciate the update."
+        )
+    elif action == "Pending":
+        next_line = "No rush. Could you let me know once you’re sure either way?"
+    elif "?" in reply:
+        next_line = (
+            "Would knowing the timing help you decide?"
+            if TIMING.search(reply)
+            else "Would it help to go over the details before you decide?"
+        )
+    elif event:
+        next_line = "Would you like to join us? It’s fine if you’re still deciding."
+    elif not request:
+        next_line = "Could you clarify which plan you mean?"
+    else:
+        next_line = "Would you be able to take this on? It’s fine if you’re still deciding."
+    result.update(follow=next_line, display_rule="local_suggestion")
+    return result

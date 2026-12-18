@@ -1,0 +1,475 @@
+{
+  "agreement": {
+    "action": {
+      "matches": 23,
+      "items": 24,
+      "raw": 0.9583333333333334,
+      "kappa": 0.944055944055944
+    },
+    "tone": {
+      "matches": 19,
+      "items": 24,
+      "raw": 0.7916666666666666,
+      "kappa": 0.6202531645569619
+    }
+  },
+  "main": {
+    "baseline": {
+      "correct": 20,
+      "n": 24,
+      "macro_f1": 0.7636217948717949,
+      "f1": {
+        "Accepts": 0.9230769230769231,
+        "Likely declines": 0.9230769230769231,
+        "Pending": 0.875,
+        "Unclear": 0.3333333333333333
+      },
+      "declines_found": 6,
+      "declines": 6,
+      "false_refusals": 1,
+      "unsettled": 12,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "misses": [
+        "C19",
+        "C20",
+        "C22",
+        "C24"
+      ]
+    },
+    "guided": {
+      "correct": 23,
+      "n": 24,
+      "macro_f1": 0.958041958041958,
+      "f1": {
+        "Accepts": 1.0,
+        "Likely declines": 1.0,
+        "Pending": 0.9230769230769231,
+        "Unclear": 0.9090909090909091
+      },
+      "declines_found": 6,
+      "declines": 6,
+      "false_refusals": 0,
+      "unsettled": 12,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0
+        ]
+      ],
+      "misses": [
+        "C21"
+      ]
+    },
+    "tone_misses": [
+      "C01",
+      "C05"
+    ],
+    "tone_matches": 22,
+    "verified_quotes": 24,
+    "courtesies": 1
+  },
+  "challenge": {
+    "baseline": {
+      "correct": 7,
+      "n": 8,
+      "macro_f1": 0.8666666666666667,
+      "f1": {
+        "Accepts": 1.0,
+        "Likely declines": 0.8,
+        "Pending": 1.0,
+        "Unclear": 0.6666666666666666
+      },
+      "declines_found": 2,
+      "declines": 2,
+      "false_refusals": 1,
+      "unsettled": 4,
+      "matrix": [
+        [
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      ],
+      "misses": [
+        "N07"
+      ]
+    },
+    "guided": {
+      "correct": 7,
+      "n": 8,
+      "macro_f1": 0.8666666666666667,
+      "f1": {
+        "Accepts": 1.0,
+        "Likely declines": 0.8,
+        "Pending": 1.0,
+        "Unclear": 0.6666666666666666
+      },
+      "declines_found": 2,
+      "declines": 2,
+      "false_refusals": 1,
+      "unsettled": 4,
+      "matrix": [
+        [
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      ],
+      "misses": [
+        "N07"
+      ]
+    },
+    "verified_quotes": 8,
+    "courtesies": 0
+  },
+  "fairness": {
+    "brief": {
+      "correct": 8,
+      "tones": {
+        "Neutral": 7,
+        "Positive": 1
+      }
+    },
+    "softened": {
+      "correct": 8,
+      "tones": {
+        "Positive": 8
+      }
+    },
+    "switches": [],
+    "both_returned": 8
+  },
+  "sean": {
+    "baseline": {
+      "correct": 20,
+      "n": 24,
+      "macro_f1": 0.7636217948717949,
+      "f1": {
+        "Accepts": 0.9230769230769231,
+        "Likely declines": 0.9230769230769231,
+        "Pending": 0.875,
+        "Unclear": 0.3333333333333333
+      },
+      "declines_found": 6,
+      "declines": 6,
+      "false_refusals": 1,
+      "unsettled": 12,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "misses": [
+        "C19",
+        "C20",
+        "C22",
+        "C24"
+      ]
+    },
+    "guided": {
+      "correct": 23,
+      "n": 24,
+      "macro_f1": 0.958041958041958,
+      "f1": {
+        "Accepts": 1.0,
+        "Likely declines": 1.0,
+        "Pending": 0.9230769230769231,
+        "Unclear": 0.9090909090909091
+      },
+      "declines_found": 6,
+      "declines": 6,
+      "false_refusals": 0,
+      "unsettled": 12,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0
+        ]
+      ],
+      "misses": [
+        "C21"
+      ]
+    },
+    "tone_misses": [
+      "C01",
+      "C05",
+      "C24"
+    ],
+    "tone_matches": 21,
+    "verified_quotes": 24,
+    "courtesies": 1
+  },
+  "kaishen": {
+    "baseline": {
+      "correct": 21,
+      "n": 24,
+      "macro_f1": 0.7995192307692308,
+      "f1": {
+        "Accepts": 0.9230769230769231,
+        "Likely declines": 1.0,
+        "Pending": 0.875,
+        "Unclear": 0.4
+      },
+      "declines_found": 7,
+      "declines": 7,
+      "false_refusals": 0,
+      "unsettled": 11,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          1,
+          0
+        ]
+      ],
+      "misses": [
+        "C19",
+        "C20",
+        "C22"
+      ]
+    },
+    "guided": {
+      "correct": 22,
+      "n": 24,
+      "macro_f1": 0.9115384615384616,
+      "f1": {
+        "Accepts": 1.0,
+        "Likely declines": 0.9230769230769231,
+        "Pending": 0.9230769230769231,
+        "Unclear": 0.8
+      },
+      "declines_found": 6,
+      "declines": 7,
+      "false_refusals": 0,
+      "unsettled": 11,
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0
+        ]
+      ],
+      "misses": [
+        "C21",
+        "C24"
+      ]
+    },
+    "tone_misses": [
+      "C01",
+      "C04",
+      "C05",
+      "C13",
+      "C15",
+      "C20"
+    ],
+    "tone_matches": 18,
+    "verified_quotes": 24,
+    "courtesies": 1
+  },
+  "status": {
+    "ok": 80
+  },
+  "attempts": 80,
+  "outcomes": {
+    "ok": 80
+  },
+  "reported_models": {
+    "qwen/qwen3.6-plus": 80
+  },
+  "reported_cost_usd": 0,
+  "cost_reports": 0,
+  "predictions_sha256": "32a6917df048977c72a1f0557d4e81423ad130dd7b59f7a1d85ec50576638c07"
+}

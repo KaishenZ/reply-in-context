@@ -1,0 +1,25 @@
+id,review_id,origin,request,reply,sean_action,sean_tone,kaishen_action,kaishen_tone
+C01,RAD9AB,proposal,Meet at noon?,I'll see you outside the library at twelve.,Accepts,Positive,Accepts,Positive
+C02,R8E2BA,proposal,Write the summary?,"Sure, I'll send it tonight.",Accepts,Positive,Accepts,Positive
+C03,R69331,proposal,Join the team dinner?,Count me in for one seat.,Accepts,Positive,Accepts,Positive
+C04,R1FDDF,self_written,Can you proofread section 2?,"On it, will upload by 9.",Accepts,Neutral,Accepts,Positive
+C05,R50A8B,self_written,Meet in the study room at 3?,"Not my favorite spot, but I'll be there.",Accepts,Negative,Accepts,Negative
+C06,R13456,self_written,Submit the slides for us?,"Done deal, I'll handle the upload.",Accepts,Positive,Accepts,Positive
+C07,RE08A5,proposal,Rehearse at four?,My shift runs from two to six.,Likely declines,Neutral,Likely declines,Neutral
+C08,RF091D,proposal,Lead the discussion?,I'll leave the talking to you this time.,Likely declines,Neutral,Likely declines,Neutral
+C09,R00822,proposal,Come to lunch today?,"Thanks for asking. Another day, perhaps.",Likely declines,Neutral,Likely declines,Neutral
+C10,RC7DF4,self_written,Can you cover Sunday's interview?,I'm out of town all weekend unfortunately.,Likely declines,Neutral,Likely declines,Neutral
+C11,R874D7,self_written,Take over the coding part?,I think you're much better suited for that.,Likely declines,Neutral,Likely declines,Neutral
+C12,R4A15C,self_written,Join our 7 PM call?,I have a family dinner starting at 6:30.,Likely declines,Neutral,Likely declines,Neutral
+C13,R41DD9,proposal,Take the notes?,"If I can borrow a laptop, yes.",Pending,Neutral,Pending,Positive
+C14,R227C1,proposal,Meet on Thursday?,I'll check my timetable and let you know.,Pending,Neutral,Pending,Neutral
+C15,R37EB8,proposal,Join the club dinner?,Can I decide after my shift is posted?,Pending,Neutral,Pending,Positive
+C16,R6192E,self_written,Present on Tuesday?,Depends on whether my group finishes lab early.,Pending,Neutral,Pending,Neutral
+C17,R6A0B1,self_written,Help with data cleaning?,Let me see how much homework I have tonight first.,Pending,Neutral,Pending,Neutral
+C18,REBB63,self_written,Come to the extra practice?,"Maybe, I'll text you an hour before.",Pending,Neutral,Pending,Neutral
+C19,R74BE5,proposal,Come to the showcase?,That's so kind of you to ask!,Unclear,Positive,Unclear,Positive
+C20,R3C2B2,proposal,Design the poster?,I really like the idea.,Unclear,Positive,Unclear,Mixed or unclear
+C21,R36507,proposal,Stay for rehearsal?,What time does it finish?,Pending,Neutral,Pending,Neutral
+C22,RF1E07,self_written,Join the weekend trip?,Sounds super fun!,Unclear,Positive,Unclear,Positive
+C23,R94BF5,self_written,Review the draft?,"Oh, did we already finish the outline?",Unclear,Neutral,Unclear,Neutral
+C24,R6CB2D,self_written,Study together at seven?,My seminar runs from four to six.,Unclear,Mixed or unclear,Likely declines,Neutral

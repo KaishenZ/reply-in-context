@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.pdf binary
+*.png binary
+*.mp4 binary
+*.zip binary
+*.pptx binary

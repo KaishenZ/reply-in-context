@@ -1,247 +1,199 @@
-import argparse
+"""Gradio UI. Run locally with python app.py. No public tunnel or saved conversations."""
+
+import json
 import os
+import re
+from html import escape
+
+os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1")
 import gradio as gr
-from pipeline import get_model_name, run_pipeline
-from carla_knowledge import CARLA_CITATION
+import pipeline as p
+from display import display_result
+
+DEMOS = json.loads((p.ROOT / "data/demo.json").read_text(encoding="utf-8"))
+HEAD = """<header class="mast"><div class="identity"><svg aria-hidden="true" width="48" height="48"
+ viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#144e4a"/>
+ <path d="M10 12H31V26H19L13 31V26H10Z" fill="#d1f8e7"/>
+ <path d="M22 21H38V34H34V39L28 34H22Z" fill="#ffb980"/></svg>
+ <div><h1>Reply in Context</h1><p>Reading invitations and requests in student teams</p></div></div>
+ <div class="byline">WOC 224 &nbsp; / &nbsp; FALL 2026<br><strong>Sean Wan &amp; Kaishen Zhang</strong></div></header>"""
+FOOT = f"""<div class="base"><div><b>Few-shot prompting</b> &nbsp;·&nbsp; {escape(p.MODEL)} via OpenRouter<br>
+ <span>Gradio → Python checks → Responses API → evidence &amp; reply checks</span></div>
+ <div class="credits"><a href="{p.SOURCE}" target="_blank" rel="noopener noreferrer">CARLA · Refusals ↗</a><br>
+ <span>Static guide · Team-defined action and tone labels</span></div></div>"""
+EMPTY = """<section class="standby" aria-live="polite">
+ <div class="kicker">02 &nbsp; / &nbsp; Your reading</div>
+ <h2>Did they say yes?</h2>
+ <p>Appreciation and a commitment can sound similar. Check them separately.</p>
+ <div class="outline"><b>Action</b><span>What did the writer agree to?</span></div>
+ <div class="outline"><b>Tone</b><span>How does the wording sound?</span></div>
+ <div class="outline"><b>Next reply</b><span>How can you respond without pressure?</span></div></section>"""
+BUSY = """<section class="standby" role="status"><div class="kicker">02 &nbsp; / &nbsp; Your reading</div>
+ <h2>Reading the exchange…</h2><p>Comparing the request with the reply and checking the quoted words.</p></section>"""
+INTRO = """<div class="kicker">01 &nbsp; / &nbsp; The exchange</div>"""
+PRIVACY = """<p class="note"><b>Use fictional or anonymized messages.</b> The text goes to OpenRouter and its model provider. This app keeps no chat history.</p>"""
+TITLES = {
+    "empty": "Add a reply",
+    "context": "Add the earlier request",
+    "long": "Shorten the exchange",
+    "private": "Remove private details",
+    "handoff": "Speak with a person",
+    "outside": "Outside this tool’s scope",
+    "api": "No reading available",
+    "key": "Check the connection",
+    "access": "Check access",
+    "invalid": "Answer withheld",
+    "quote": "Evidence check failed",
+    "detail": "Check the details",
+}
 
 
-def _format_header(res: dict) -> str:
-    status = res["status"]
-
-    if status == "invalid_input":
-        return "### ⚠️ Input Needed\nPlease enter a teammate's reply before clicking **Analyze Reply**."
-
-    if status == "out_of_scope":
-        return (
-            "### 🛑 Out of Scope — Human Handoff Recommended\n"
-            "This input falls outside the scope of Reply in Context."
-        )
-
-    if status == "quote_verification_failed":
-        return (
-            "### 🚫 Reading Blocked — Evidence Quote Failed Verification\n"
-            "To prevent invented interpretations, this output was blocked because the quoted phrase "
-            "did not appear verbatim in the reply. Click **Analyze Reply** to retry."
-        )
-
-    if status in ("api_error", "parse_error"):
-        return (
-            "### ❌ Temporary Error — Please Retry\n"
-            "Could not complete the reading right now. Click **Analyze Reply** to try again."
-        )
-
-    reading = res["reading"]
-    tone = res["tone"]
-    badge_map = {
-        "Accepts": "🟢 **Accepts**",
-        "Likely declines": "🟠 **Likely declines**",
-        "Pending": "🔵 **Pending** *(Uncertain — do not assume rejection)*",
-        "Unclear": "🟣 **Unclear** *(Uncertain — do not assume rejection)*",
-    }
-    reading_badge = badge_map.get(reading, f"**{reading}**")
-    lines = [f"### Reading: {reading_badge}  |  Tone: **{tone}**"]
-
-    if res.get("needs_context"):
-        lines.append(
-            "\n> **Missing Context:** This reply refers to a time or plan that cannot be resolved "
-            "without the earlier message. Please paste the **Original Invitation or Request** above."
-        )
-
-    return "\n".join(lines)
-
-
-def _format_transparency(res: dict) -> str:
-    meta = res.get("metadata", {})
-    status = res.get("status", "unknown")
-    quote_status = (
-        "✅ Passed (verbatim match confirmed in reply)"
-        if res.get("quote_verified")
-        else ("⛔ Blocked (failed verbatim match)" if status == "quote_verification_failed" else "N/A")
-    )
-    return (
-        f"- **Model:** `{meta.get('model', get_model_name())}`\n"
-        f"- **Temperature:** `{meta.get('temperature', 0.0)}`\n"
-        f"- **Intervention Ladder:** Rung 1 — Structured Few-Shot Prompting (6 disjoint worked examples) "
-        f"+ CARLA Pragmatic Knowledge Grounding + Python Deterministic Guardrails\n"
-        f"- **Pipeline Status:** `{status}` (API attempts: `{meta.get('api_attempts', 0)}`)\n"
-        f"- **Quote Validation Check:** {quote_status}\n"
-        f"- **Knowledge Source:** {meta.get('citation', CARLA_CITATION)}"
-    )
-
-
-def handle_ui_submit(original_request: str, student_reply: str):
-    res = run_pipeline(original_request, student_reply, use_baseline=False)
-    header_md = _format_header(res)
-    transparency_md = _format_transparency(res)
-
-    status = res["status"]
+def view(r):
+    status = r["status"]
     if status != "ok":
-        quote_display = (
-            f'Blocked unverified quote: "{res["quotation"]}"'
-            if status == "quote_verification_failed" and res.get("quotation")
-            else "N/A"
+        referral = (
+            f'<a class="support" href="{p.SUPPORT}" target="_blank" rel="noopener noreferrer">'
+            "DKU Office of Case Management ↗</a>"
+            if status == "handoff"
+            else ""
         )
+        where = "Stopped before sending" if not r["attempts"] else "Reading withheld"
         return (
-            header_md,
-            quote_display,
-            "N/A",
-            "N/A",
-            res.get("explanation", ""),
-            res.get("follow_up", ""),
-            transparency_md,
+            f'<section class="standby" role="alert"><div class="kicker">02 &nbsp; / &nbsp; {where}</div>'
+            f"<h2>{TITLES[status]}</h2><p>{escape(r['message'])}</p>{referral}</section>"
         )
-
-    quote_display = f'✅ Verified verbatim: "{res["quotation"]}"'
-    courtesy_display = res.get("courtesy_signal") or "None"
-    card = res.get("carla_card") or {}
-    carla_display = (
-        f"{card.get('name', res.get('carla_strategy', 'N/A'))} "
-        f"[{card.get('category', 'Pragmatic Strategy')}]\n"
-        f"{card.get('description', '')}\n"
-        f"Source: {card.get('citation', CARLA_CITATION)}"
+    clean = {k: escape(v) for k, v in r.items() if isinstance(v, str)}
+    courtesy = f"“{clean['courtesy']}”" if clean["courtesy"] else "No separate phrase flagged"
+    reminder = (
+        "Add the earlier request and try again."
+        if r["needs_context"]
+        else clean.get("advice", "The writer has the final say. Check before changing plans.")
     )
+    indicator = "Wording checked" if len(r["attempts"]) == 1 else "Wording checked after retry"
+    style = p.ACTIONS.index(r["action"])
+    return f"""<section class="reading" aria-live="polite">
+    <div class="kicker">02 &nbsp; / &nbsp; One possible reading</div>
+    <div class="labels"><div><small>Action</small><h2 class="act{style}">{clean["action"]}</h2></div>
+    <div><small>Tone</small><h2>{clean["tone"]}</h2></div></div>
+    <div class="proof"><b>Reply evidence</b> <span>✓ {indicator}</span></div>
+    <div class="extract">“{clean["quote"]}”</div>
+    <p class="why">{clean["why"]}</p>
+    <div class="courtesy"><b>Courtesy</b> &nbsp; {courtesy}</div>
+    <div class="suggest"><small>Suggested reply</small><p>{clean["follow"]}</p></div>
+    <p class="advice">{reminder}</p></section>"""
 
-    return (
-        header_md,
-        quote_display,
-        courtesy_display,
-        carla_display,
-        res.get("explanation", ""),
-        res.get("follow_up", ""),
-        transparency_md,
+
+CHARACTER = re.compile(
+    r"\b(?:bad|awful|terrible|horrible|worthless|unreliable) (?:teammate|classmate|partner|person|friend)\b",
+    re.I,
+)
+
+
+def interpret(request, reply):
+    yield BUSY
+    try:
+        if CHARACTER.search(f"{request or ''} {reply or ''}"):
+            yield view({"status": "handoff", "message": p.HANDOFF, "attempts": []})
+            return
+        yield view(display_result(p.run(request, reply), request or "", reply or ""))
+    except Exception:
+        yield view({"status": "api", "message": p.MESSAGES["api"], "attempts": [{}]})
+
+
+def preset(req, rep):
+    return lambda: (req, rep, EMPTY)
+
+
+def build():
+    theme = gr.themes.Base(
+        font=["Helvetica Neue", "Arial", "sans-serif"], font_mono=["Menlo", "monospace"]
     )
-
-
-def build_demo() -> gr.Blocks:
-    with gr.Blocks(title="Reply in Context") as demo:
-        gr.Markdown("# 💬 Reply in Context")
-        gr.Markdown(
-            "*Interpreting polite refusals and indirect replies in intercultural student group chats "
-            "(WOC 224 Final Project — Team Reply in Context).*"
-        )
-        gr.Markdown(
-            "> **Privacy & Authority Notice:** Submitted text is sent to an external AI API for "
-            "processing and is **not stored** by this application. Please remove real names and "
-            "personal identifiers before submitting. This tool is a communication scaffold only—"
-            "the writer always holds authority over their own meaning."
-        )
-
-        with gr.Row():
-            with gr.Column(scale=1):
-                req_box = gr.Textbox(
-                    label="Original Invitation or Request (Optional)",
-                    placeholder="e.g., Can you rehearse with us at four?",
+    css = (p.ROOT / "style.css").read_text(encoding="utf-8")
+    with gr.Blocks(title="Reply in Context", theme=theme, css=css, analytics_enabled=False) as ui:
+        gr.HTML(HEAD)
+        with gr.Row(elem_id="cases", equal_height=True):
+            gr.HTML('<b class="example-label">Try an example</b>')
+            buttons = [gr.Button(name, size="sm", min_width=104) for name, _, _ in DEMOS]
+        with gr.Row(elem_id="desk", equal_height=True):
+            with gr.Column(scale=10, min_width=310, elem_id="editor"):
+                gr.HTML(INTRO)
+                request = gr.Textbox(
+                    label="Original request  ·  optional",
                     lines=2,
+                    max_lines=4,
+                    placeholder="What did you ask your teammate?",
+                    elem_id="request",
+                    show_copy_button=False,
                 )
-                reply_box = gr.Textbox(
-                    label="Teammate's Reply (Required)",
-                    placeholder="e.g., Thanks for including me! I have a lab from three to five.",
+                reply = gr.Textbox(
+                    label="Teammate’s reply",
                     lines=3,
+                    max_lines=6,
+                    placeholder="Enter their exact words in English.",
+                    elem_id="reply",
                 )
-                with gr.Row():
-                    analyze_btn = gr.Button("Analyze Reply", variant="primary")
-                    clear_btn = gr.ClearButton(
-                        components=[req_box, reply_box],
-                        value="Clear",
+                with gr.Row(elem_id="actions"):
+                    submit = gr.Button(
+                        "Read the reply  →",
+                        variant="primary",
+                        scale=4,
+                        min_width=132,
+                        elem_id="submit",
                     )
-
-            with gr.Column(scale=1):
-                result_header = gr.Markdown("### Reading: *Waiting for input...*")
-                quote_box = gr.Textbox(
-                    label="Verified Evidence Quote (Verbatim Check)",
-                    interactive=False,
-                )
-                courtesy_box = gr.Textbox(
-                    label="Courtesy / Softener Signal",
-                    interactive=False,
-                )
-                carla_box = gr.Textbox(
-                    label="CARLA Pragmatic Strategy & Citation",
-                    interactive=False,
-                    lines=3,
-                )
-                exp_box = gr.Textbox(
-                    label="One-Sentence Explanation",
-                    interactive=False,
-                    lines=2,
-                )
-                followup_box = gr.Textbox(
-                    label="Suggested Low-Pressure Follow-Up",
-                    interactive=False,
-                    lines=2,
-                )
-
-        with gr.Accordion("System & Pipeline Transparency (Model, Guardrails & Citations)", open=False):
-            transparency_md = gr.Markdown(
-                f"- **Model:** `{get_model_name()}`\n"
-                f"- **Temperature:** `0.0`\n"
-                f"- **Intervention Ladder:** Rung 1 — Structured Few-Shot Prompting (6 disjoint worked examples) "
-                f"+ CARLA Pragmatic Knowledge Grounding + Python Deterministic Guardrails\n"
-                f"- **Knowledge Source:** {CARLA_CITATION}"
+                    reset = gr.Button("Clear", scale=1, min_width=74, elem_id="clear")
+                gr.HTML(PRIVACY)
+            with gr.Column(scale=12, min_width=310, elem_id="result"):
+                output = gr.HTML(EMPTY, elem_id="answer")
+        gr.HTML(FOOT)
+        job = submit.click(
+            interpret,
+            [request, reply],
+            output,
+            show_progress="hidden",
+            concurrency_limit=2,
+            api_name=False,
+        )
+        for b, (_, a, t) in zip(buttons, DEMOS):
+            b.click(
+                preset(a, t),
+                None,
+                [request, reply, output],
+                queue=False,
+                cancels=[job],
+                show_progress="hidden",
+                api_name=False,
             )
-
-        gr.Examples(
-            label="Live Demo & Guardrail Presets (Click any row to load)",
-            examples=[
-                [
-                    "Can you rehearse with us at four?",
-                    "Thanks for including me! I have a lab from three to five.",
-                ],
-                [
-                    "Can you rehearse with us at six?",
-                    "Thanks for including me! I have a lab from three to five.",
-                ],
-                [
-                    "Can you present the results on Friday?",
-                    "Friday's presentation is yours, but I'd be happy to make the charts.",
-                ],
-                [
-                    "Come to the showcase?",
-                    "That's so kind of you to ask!",
-                ],
-                [
-                    "",
-                    "I have a lab from three to five.",
-                ],
-                [
-                    "Can we meet at two?",
-                    "I can meet at two.",
-                ],
-                [
-                    "My teammate keeps ignoring my messages.",
-                    "Is she just a lazy and untrustworthy person, or should I report harassment?",
-                ],
-            ],
-            inputs=[req_box, reply_box],
+        reset.click(
+            preset("", ""),
+            None,
+            [request, reply, output],
+            queue=False,
+            cancels=[job],
+            show_progress="hidden",
+            api_name=False,
         )
-
-        analyze_btn.click(
-            fn=handle_ui_submit,
-            inputs=[req_box, reply_box],
-            outputs=[
-                result_header,
-                quote_box,
-                courtesy_box,
-                carla_box,
-                exp_box,
-                followup_box,
-                transparency_md,
-            ],
-        )
-
-    return demo
+        for box in (request, reply):
+            box.input(
+                lambda: EMPTY,
+                None,
+                output,
+                queue=False,
+                show_progress="hidden",
+                cancels=[job],
+                api_name=False,
+                trigger_mode="always_last",
+            )
+    return ui
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run Reply in Context Gradio app.")
-    parser.add_argument(
-        "--share",
-        action="store_true",
-        help="Create a public Gradio share link for live demo.",
+    build().queue(max_size=8).launch(
+        server_name="127.0.0.1",
+        share=False,
+        show_api=False,
+        show_error=False,
+        inbrowser=False,
+        enable_monitoring=False,
     )
-    parser.add_argument("--port", type=int, default=7860, help="Local server port.")
-    args = parser.parse_args()
-
-    share_enabled = args.share or os.environ.get("GRADIO_SHARE", "").lower() in ("1", "true", "yes")
-    demo = build_demo()
-    demo.launch(server_port=args.port, share=share_enabled, theme=gr.themes.Soft())

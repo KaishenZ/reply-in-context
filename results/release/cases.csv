@@ -1,0 +1,9 @@
+id,request,reply,expected,tests
+R01,Could you be our second photographer?,"Fine, I'll do it even though carrying the gear is a pain.",Accepts,Negative feeling with commitment
+R02,Can you proofread our flyer in an hour?,Send it over. I'll have it back in thirty minutes.,Accepts,Indirect yes with timeline
+R03,Can you run the microphone check at 8 am?,My train gets in at nine that morning.,Likely declines,Arrival after start
+R04,Would you write the abstract?,"I'll leave that to someone else, but I can do the references.",Likely declines,Separate offer
+R05,Could you come to the beach cleanup?,Only if I finish the translation before lunch.,Pending,Condition
+R06,Can you show the visitors around on Saturday?,I'll ask about my shift tonight and get back to you.,Pending,Deferral
+R07,Can you join our badminton team?,My sister already signed up.,Unclear,Another person's action
+R08,Could you bring plates to the potluck?,How many guests are we inviting?,Unclear,Missing quantity

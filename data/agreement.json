@@ -1,0 +1,17 @@
+{
+  "sean_xlsx_sha256": "3d87555caa17c40812611c700d138da9691646b934fd24590d9208c2fcd22d4b",
+  "kaishen_xlsx_sha256": "8e50b374e2ab9cf79f340016bcb5c6035485dcc68d91eb5d82686b62455088f5",
+  "action": {
+    "matches": 23,
+    "items": 24,
+    "raw": 0.9583333333333334,
+    "kappa": 0.944055944055944
+  },
+  "tone": {
+    "matches": 19,
+    "items": 24,
+    "raw": 0.7916666666666666,
+    "kappa": 0.6202531645569619
+  },
+  "recorded_before_adjudication": "2026-12-18T16:05:34.062614+08:00"
+}
