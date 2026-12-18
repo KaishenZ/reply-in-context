@@ -1,0 +1,8 @@
+[
+  ["Can you cover the 7 AM setup shift?", "I dread waking up that early, but count on me.", "Accepts", "Negative", "count on me", "A complaint about the hour coexists with a promise to cover setup."],
+  ["Can you join our study session at two?", "Appreciate the invite! My biology tutorial goes from one to three.", "Likely declines", "Positive", "My biology tutorial goes from one to three.", "The tutorial overlaps the session despite the thanks."],
+  ["Could you edit the video before Monday?", "I'll let you handle the editing, though I'd love to write the voiceover script.", "Likely declines", "Positive", "I'll let you handle the editing", "The offer covers a different task."],
+  ["Can we finalize the slides on Wednesday?", "Let me check when my midterm ends and get back to you.", "Pending", "Neutral", "get back to you", "The writer defers the decision until a check."],
+  ["Want to join our coffee chat after class?", "That's super thoughtful of you!", "Unclear", "Positive", "That's super thoughtful of you!", "Warmth alone leaves attendance open."],
+  ["", "My shift ends at five.", "Unclear", "Neutral", "My shift ends at five.", "Ask for the proposed time before inferring a clash."]
+]

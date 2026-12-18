@@ -1,0 +1,322 @@
+[
+  {
+    "id": "R01",
+    "raw": {
+      "status": "ok",
+      "action": "Accepts",
+      "tone": "Negative",
+      "quote": "Fine, I'll do it even though carrying the gear is a pain.",
+      "courtesy": "",
+      "why": "The writer commits to the role despite complaining about the physical effort.",
+      "follow": "Thanks for stepping in. Let me know if you need help with the equipment.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1009,
+          "output_tokens": 104,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Accepts",
+      "tone": "Negative",
+      "quote": "Fine, I'll do it even though carrying the gear is a pain.",
+      "courtesy": "",
+      "why": "The writer commits to the role despite complaining about the physical effort.",
+      "follow": "Thanks for taking that on. I appreciate it.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1009,
+          "output_tokens": 104,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R02",
+    "raw": {
+      "status": "ok",
+      "action": "Accepts",
+      "tone": "Positive",
+      "quote": "I'll have it back in thirty minutes.",
+      "courtesy": "",
+      "why": "The writer commits to completing the proofreading task within a specific timeframe.",
+      "follow": "Thanks for the quick turnaround. Please send the file when ready.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1010,
+          "output_tokens": 96,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Accepts",
+      "tone": "Positive",
+      "quote": "I'll have it back in thirty minutes.",
+      "courtesy": "",
+      "why": "The writer commits to completing the proofreading task within a specific timeframe.",
+      "follow": "Thanks for taking that on. I appreciate it.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1010,
+          "output_tokens": 96,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R03",
+    "raw": {
+      "status": "ok",
+      "action": "Likely declines",
+      "tone": "Neutral",
+      "quote": "My train gets in at nine that morning.",
+      "courtesy": "",
+      "why": "The arrival time is after the requested task, making attendance impossible.",
+      "follow": "Thanks for letting me know; I will find someone else for the check.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1007,
+          "output_tokens": 98,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Likely declines",
+      "tone": "Neutral",
+      "quote": "My train gets in at nine that morning.",
+      "courtesy": "",
+      "why": "The arrival time is after the requested task, making attendance impossible.",
+      "follow": "Thanks for letting me know. I appreciate the update.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1007,
+          "output_tokens": 98,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R04",
+    "raw": {
+      "status": "ok",
+      "action": "Likely declines",
+      "tone": "Neutral",
+      "quote": "I'll leave that to someone else",
+      "courtesy": "",
+      "why": "The writer explicitly declines the abstract task while offering an alternative.",
+      "follow": "Thanks for offering to handle the references instead.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1008,
+          "output_tokens": 90,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Likely declines",
+      "tone": "Neutral",
+      "quote": "I'll leave that to someone else",
+      "courtesy": "",
+      "why": "The writer explicitly declines the abstract task while offering an alternative.",
+      "follow": "Thanks for offering another way to help. I appreciate it.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1008,
+          "output_tokens": 90,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R05",
+    "raw": {
+      "status": "ok",
+      "action": "Pending",
+      "tone": "Neutral",
+      "quote": "Only if I finish the translation before lunch.",
+      "courtesy": "",
+      "why": "Attendance depends on completing a prior task.",
+      "follow": "No pressure; just let us know if you can make it after lunch.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1004,
+          "output_tokens": 91,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Pending",
+      "tone": "Neutral",
+      "quote": "Only if I finish the translation before lunch.",
+      "courtesy": "",
+      "why": "Attendance depends on completing a prior task.",
+      "follow": "No rush. Could you let me know once you’re sure either way?",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1004,
+          "output_tokens": 91,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R06",
+    "raw": {
+      "status": "ok",
+      "action": "Pending",
+      "tone": "Neutral",
+      "quote": "get back to you.",
+      "courtesy": "",
+      "why": "The writer defers the decision until checking their work schedule.",
+      "follow": "No rush, just let me know once you've checked your shift.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1009,
+          "output_tokens": 90,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Pending",
+      "tone": "Neutral",
+      "quote": "get back to you.",
+      "courtesy": "",
+      "why": "The writer defers the decision until checking their work schedule.",
+      "follow": "No rush. Could you let me know once you’re sure either way?",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1009,
+          "output_tokens": 90,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  },
+  {
+    "id": "R07",
+    "raw": {
+      "status": "ok",
+      "action": "Likely declines",
+      "tone": "Neutral",
+      "quote": "My sister already signed up.",
+      "courtesy": "",
+      "why": "The statement implies the team slot is filled by a family member, declining the invite.",
+      "follow": "Thanks for letting us know. We appreciate you considering it.",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1002,
+          "output_tokens": 96,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Unclear",
+      "tone": "Neutral",
+      "quote": "My sister already signed up.",
+      "courtesy": "",
+      "why": "This describes someone else’s plans. The writer’s own decision is still open.",
+      "follow": "Thanks for the update. Would you like to join as well?",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1002,
+          "output_tokens": 96,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "other_person"
+    }
+  },
+  {
+    "id": "R08",
+    "raw": {
+      "status": "ok",
+      "action": "Unclear",
+      "tone": "Neutral",
+      "quote": "How many guests are we inviting?",
+      "courtesy": "",
+      "why": "The question seeks information without committing to bring plates.",
+      "follow": "We expect about twenty people; does that work for you?",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1003,
+          "output_tokens": 89,
+          "outcome": "ok"
+        }
+      ]
+    },
+    "display": {
+      "status": "ok",
+      "action": "Unclear",
+      "tone": "Neutral",
+      "quote": "How many guests are we inviting?",
+      "courtesy": "",
+      "why": "The question seeks information without committing to bring plates.",
+      "follow": "Would it help to go over the details before you decide?",
+      "needs_context": false,
+      "attempts": [
+        {
+          "model": "qwen/qwen3.6-plus",
+          "input_tokens": 1003,
+          "output_tokens": 89,
+          "outcome": "ok"
+        }
+      ],
+      "display_rule": "local_suggestion"
+    }
+  }
+]

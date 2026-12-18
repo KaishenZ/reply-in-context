@@ -1,0 +1,9 @@
+id,request,reply,action,contrast
+N01,Can you moderate our panel?,I hate microphones but put my name down.,Accepts,Reluctant commitment
+N02,Would you deliver the handouts by 8?,Already left them at the hall desk.,Accepts,Completed action
+N03,Can you come to the gallery opening tonight?,I wish I could. How about tomorrow instead?,Likely declines,Alternate day
+N04,Could you chair our 2 pm session?,My oral exam is 13:30 to 14:45.,Likely declines,Mixed time formats
+N05,Can you bring two folding chairs?,"Yes, provided the porter's office lends them out.",Pending,Contingent yes
+N06,Could you help us move the exhibit?,I'll know when the shuttle timetable comes out.,Pending,Future decision
+N07,Will you sign up for the campus run?,My roommate already registered.,Unclear,Different person
+N08,Could you lead the translation workshop?,The last one was excellent.,Unclear,Praise for a previous event

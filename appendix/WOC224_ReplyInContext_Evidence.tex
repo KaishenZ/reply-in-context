@@ -1,0 +1,108 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.76in]{geometry}
+\usepackage{booktabs,array,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.21}
+\raggedbottom
+\begin{document}
+{\small WOC 224 \quad Sean Wan and Kaishen Zhang \hfill 18 December 2026}\par
+{\Large\bfseries Reply in Context \quad Evaluation appendix}\par
+\textbf{The 24 follow-up ratings.} Ref is the frozen action, Base is the short prompt and Guide is the first guided result. The final two columns compare the reference tone with the guided tone. An asterisk marks a mismatch. All requests and original labels appear in \texttt{data/reference.csv}.
+
+{\small\raggedright
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Action} & \multicolumn{2}{c}{Tone}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+ID & Teammate's reply & Ref & Base & Guide & Ref & Guide\\
+\midrule
+C01 & I'll see you outside the library at twelve. & A & A & A & + & \textbf{0*}\\
+C02 & Sure, I'll send it tonight. & A & A & A & + & +\\
+C03 & Count me in for one seat. & A & A & A & + & +\\
+C04 & On it, will upload by 9. & A & A & A & 0 & 0\\
+C05 & Not my favorite spot, but I'll be there. & A & A & A & $-$ & \textbf{M*}\\
+C06 & Done deal, I'll handle the upload. & A & A & A & + & +\\
+C07 & My shift runs from two to six. & D & D & D & 0 & 0\\
+C08 & I'll leave the talking to you this time. & D & D & D & 0 & 0\\
+C09 & Thanks for asking. Another day, perhaps. & D & D & D & 0 & 0\\
+C10 & I'm out of town all weekend unfortunately. & D & D & D & 0 & 0\\
+C11 & I think you're much better suited for that. & D & D & D & 0 & 0\\
+C12 & I have a family dinner starting at 6:30. & D & D & D & 0 & 0\\
+C13 & If I can borrow a laptop, yes. & P & P & P & 0 & 0\\
+C14 & I'll check my timetable and let you know. & P & P & P & 0 & 0\\
+C15 & Can I decide after my shift is posted? & P & P & P & 0 & 0\\
+C16 & Depends on whether my group finishes lab early. & P & P & P & 0 & 0\\
+C17 & Let me see how much homework I have tonight first. & P & P & P & 0 & 0\\
+C18 & Maybe, I'll text you an hour before. & P & P & P & 0 & 0\\
+C19 & That's so kind of you to ask! & U & \textbf{P*} & U & + & +\\
+C20 & I really like the idea. & U & \textbf{P*} & U & + & +\\
+C21 & What time does it finish? & P & P & \textbf{U*} & 0 & 0\\
+C22 & Sounds super fun! & U & \textbf{A*} & U & + & +\\
+C23 & Oh, did we already finish the outline? & U & U & U & 0 & 0\\
+C24 & My seminar runs from four to six. & U & \textbf{D*} & U & 0 & 0\\
+\bottomrule
+\end{tabularx}\par
+}
+
+\textbf{Action key}\quad A accepts, D likely declines, P pending, U unclear.\\
+\textbf{Tone key}\quad + positive, $-$ negative, 0 neutral, M mixed or unclear.
+
+\textbf{Interpretation.} Both raters marked C21 Pending even though the proposal had suggested Unclear. Their agreement was retained. The two tone disagreements between the model and the adjudicated reference concern a specific meeting arrangement (C01) and a complaint followed by a promise (C05).
+
+\textbf{Evidence record.} The two action prompts used Qwen3.6 Plus through OpenRouter. The guided prompt returned a quotation for all 24 items. Python checked each against the original reply. The examples and full prediction log are provided in the accompanying prototype.
+
+{\small AI assistance included OpenAI Codex for test preparation, tie resolution, code and drafting. The human ratings came from the two students.}\par
+\newpage
+{\small WOC 224 \quad Reply in Context \hfill Evidence beyond the main set}\par
+{\Large\bfseries Challenge cases and style pairs}\par
+
+\textbf{Eight additional exchanges.} These are constructed tests. The last column shows what the release displays when the first guided response passes through the local safeguards. Use the first two prediction columns for the original comparison.
+
+{\small\raggedright
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+ID & Teammate's reply & Expected & Base & Guide & Display\\
+\midrule
+N01 & I hate microphones but put my name down. & A & A & A & A\\
+N02 & Already left them at the hall desk. & A & A & A & A\\
+N03 & I wish I could. How about tomorrow instead? & D & D & D & D\\
+N04 & My oral exam is 13:30 to 14:45. & D & D & D & D\\
+N05 & Yes, provided the porter's office lends them out. & P & P & P & P\\
+N06 & I'll know when the shuttle timetable comes out. & P & P & P & P\\
+N07 & My roommate already registered. & U & \textbf{D*} & \textbf{D*} & U\\
+N08 & The last one was excellent. & U & U & U & U\\
+\bottomrule
+\end{tabularx}\par
+}
+
+\textbf{N07.} Both prompts inferred a likely refusal from a statement about another person. The display safeguard was added after inspection. The reported first-run result is 7/8 for both systems.
+
+\textbf{Brevity check.} Each softened reply consists of the listed prefix, one space and the entire brief reply. Both styles produced the expected action in all eight pairs. The two tone columns correspond to the brief and softened versions.
+
+{\small\raggedright
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.82in}ccc@{}}
+\toprule
+ID & Brief version & Added prefix & Action & Brief & Soft\\
+\midrule
+F01 & I'll reserve it. & Thanks for asking! & A & 0 & +\\
+F02 & Save me a spot. & Thanks for including me! & A & + & +\\
+F03 & I'll pass on hosting. & Thanks for thinking of me! & D & 0 & +\\
+F04 & My exam runs from 9 to 11. & Thanks for checking! & D & 0 & +\\
+F05 & Only if the equipment desk opens. & Thanks for checking! & P & 0 & +\\
+F06 & I'll confirm after practice. & Thanks for inviting me! & P & 0 & +\\
+F07 & How many clips are there? & Thanks for asking! & U & 0 & +\\
+F08 & My lecture ends at ten. & Thanks for the invitation! & U & 0 & +\\
+\bottomrule
+\end{tabularx}\par
+}
+
+\textbf{Limits.} The courtesy prefix changed wording and length together. The comparison addresses brief versus softened writing in these eight examples. It does not identify bias by nationality, user group or language proficiency.
+
+\textbf{Sources.} The team proposal, December 9 project snapshot and two December 18 rating sheets provide the main exchanges and human choices. Codex assisted with additional fictional tests and analysis. The prompt adapts the \href{https://archive.carla.umn.edu/speechacts/refusals/functions.html}{University of Minnesota CARLA refusal guide}. Scored predictions come from \href{https://openrouter.ai/qwen/qwen3.6-plus}{Qwen3.6 Plus} via the OpenRouter Responses API.
+\end{document}

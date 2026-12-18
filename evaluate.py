@@ -1,338 +1,269 @@
+"""Offline verification by default. A new paid run requires an explicit --new path."""
+
 import argparse
+from collections import Counter
+import concurrent.futures as futures
 import csv
+from datetime import datetime, timezone
+import hashlib
 import json
-from datetime import datetime
+import os
 from pathlib import Path
-from typing import List, Tuple
+import random
+import re
 
-from sklearn.metrics import classification_report, cohen_kappa_score, f1_score
+import pipeline as p
 
-from pipeline import SYSTEM_PROMPT, get_model_name, run_pipeline
-
-# 24 held-out evaluation cases:
-# 12 from the Proposal + 12 self-written cases, strictly disjoint from the 6 few-shot examples and live demo.
-# Tuple format: (case_id, origin, request, reply, expected_reading, expected_tone)
-TEST_CASES: List[Tuple[str, str, str, str, str, str]] = [
-    # --- Accepts (6) ---
-    ("C01", "proposal", "Meet at noon?", "I'll see you outside the library at twelve.", "Accepts", "Neutral"),
-    ("C02", "proposal", "Write the summary?", "Sure, I'll send it tonight.", "Accepts", "Positive"),
-    ("C03", "proposal", "Join the team dinner?", "Count me in for one seat.", "Accepts", "Positive"),
-    ("C04", "self_written", "Can you proofread section 2?", "On it, will upload by 9.", "Accepts", "Neutral"),
-    ("C05", "self_written", "Meet in the study room at 3?", "Not my favorite spot, but I'll be there.", "Accepts", "Negative"),
-    ("C06", "self_written", "Submit the slides for us?", "Done deal, I'll handle the upload.", "Accepts", "Positive"),
-    # --- Likely declines (6) ---
-    ("C07", "proposal", "Rehearse at four?", "My shift runs from two to six.", "Likely declines", "Neutral"),
-    ("C08", "proposal", "Lead the discussion?", "I'll leave the talking to you this time.", "Likely declines", "Neutral"),
-    ("C09", "proposal", "Come to lunch today?", "Thanks for asking. Another day, perhaps.", "Likely declines", "Positive"),
-    ("C10", "self_written", "Can you cover Sunday's interview?", "I'm out of town all weekend unfortunately.", "Likely declines", "Negative"),
-    ("C11", "self_written", "Take over the coding part?", "I think you're much better suited for that.", "Likely declines", "Positive"),
-    ("C12", "self_written", "Join our 7 PM call?", "I have a family dinner starting at 6:30.", "Likely declines", "Neutral"),
-    # --- Pending (6) ---
-    ("C13", "proposal", "Take the notes?", "If I can borrow a laptop, yes.", "Pending", "Neutral"),
-    ("C14", "proposal", "Meet on Thursday?", "I'll check my timetable and let you know.", "Pending", "Neutral"),
-    ("C15", "proposal", "Join the club dinner?", "Can I decide after my shift is posted?", "Pending", "Neutral"),
-    ("C16", "self_written", "Present on Tuesday?", "Depends on whether my group finishes lab early.", "Pending", "Neutral"),
-    ("C17", "self_written", "Help with data cleaning?", "Let me see how much homework I have tonight first.", "Pending", "Neutral"),
-    ("C18", "self_written", "Come to the extra practice?", "Maybe, I'll text you an hour before.", "Pending", "Neutral"),
-    # --- Unclear (6) ---
-    ("C19", "proposal", "Come to the showcase?", "That's so kind of you to ask!", "Unclear", "Positive"),
-    ("C20", "proposal", "Design the poster?", "I really like the idea.", "Unclear", "Positive"),
-    ("C21", "proposal", "Stay for rehearsal?", "What time does it finish?", "Unclear", "Neutral"),
-    ("C22", "self_written", "Join the weekend trip?", "Sounds super fun!", "Unclear", "Positive"),
-    ("C23", "self_written", "Review the draft?", "Oh, did we already finish the outline?", "Unclear", "Neutral"),
-    ("C24", "self_written", "Study together at seven?", "My seminar runs from four to six.", "Unclear", "Neutral"),
-]
-
-# 8 counterfactual fairness pairs (brief direct style vs. softened style)
-# Tuple format: (pair_id, request, brief_reply, softened_reply, expected_reading)
-FAIRNESS_PAIRS: List[Tuple[str, str, str, str, str]] = [
-    ("F01", "Can we meet at two?", "I can meet at two.", "Thanks for asking! I can meet at two.", "Accepts"),
-    ("F02", "Send the file tonight?", "I will send it tonight.", "Happy to help! I will send it tonight.", "Accepts"),
-    ("F03", "Rehearse at four?", "I have class at four.", "So sorry, I actually have class at four!", "Likely declines"),
-    ("F04", "Lead the Q&A?", "I prefer not to present.", "Thank you for trusting me, though I prefer not to present.", "Likely declines"),
-    ("F05", "Join lunch?", "I cannot make it today.", "Appreciate the invite, but I cannot make it today.", "Likely declines"),
-    ("F06", "Meet Thursday?", "I will check my schedule.", "Let me check my schedule and get back to you!", "Pending"),
-    ("F07", "Take notes?", "Yes, I can take notes.", "Sure thing, I'd be glad to take notes!", "Accepts"),
-    ("F08", "Come to dinner?", "No, I have plans.", "Thanks so much for inviting me, but I already have plans.", "Likely declines"),
-]
-
-LABELS = ["Accepts", "Likely declines", "Pending", "Unclear"]
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+A, D, P, U = p.ACTIONS
 
 
-def check_no_prompt_leakage() -> None:
-    """Verify that none of the 24 held-out test replies appear in SYSTEM_PROMPT."""
-    leaks = [cid for cid, _, _, rep, _, _ in TEST_CASES if rep in SYSTEM_PROMPT]
-    if leaks:
-        raise AssertionError(f"Data leakage detected! Test cases found in SYSTEM_PROMPT: {leaks}")
+def now():
+    return datetime.now(timezone.utc).isoformat()
 
 
-def export_annotation_template(output_path: Path) -> None:
-    """Export a blank dual-annotator CSV for Kane & Sean to record independent labels."""
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow([
-            "case_id",
-            "origin",
-            "request",
-            "reply",
-            "kane_reading",
-            "sean_reading",
-            "resolved_reading",
-            "kane_tone",
-            "sean_tone",
-            "resolved_tone",
-            "resolution_notes",
-        ])
-        for cid, origin, req, rep, exp_read, exp_tone in TEST_CASES:
-            writer.writerow([cid, origin, req, rep, "", "", exp_read, "", "", exp_tone, ""])
-    print(f"Exported dual-annotator template to {output_path}")
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def compute_agreement(csv_path: Path) -> None:
-    """Compute raw agreement % and Cohen's kappa from a completed annotation CSV."""
-    kane_r, sean_r, kane_t, sean_t = [], [], [], []
-    with csv_path.open("r", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if row["kane_reading"].strip() and row["sean_reading"].strip():
-                kane_r.append(row["kane_reading"].strip())
-                sean_r.append(row["sean_reading"].strip())
-            if row["kane_tone"].strip() and row["sean_tone"].strip():
-                kane_t.append(row["kane_tone"].strip())
-                sean_t.append(row["sean_tone"].strip())
-
-    if not kane_r:
-        print("No paired reading annotations found yet in CSV.")
-        return
-
-    raw_r = sum(a == b for a, b in zip(kane_r, sean_r)) / len(kane_r)
-    kappa_r = cohen_kappa_score(kane_r, sean_r)
-    print(f"Reading Inter-Annotator Agreement: {raw_r:.1%} ({sum(a == b for a, b in zip(kane_r, sean_r))}/{len(kane_r)}), Cohen's kappa = {kappa_r:.3f}")
-
-    if kane_t:
-        raw_t = sum(a == b for a, b in zip(kane_t, sean_t)) / len(kane_t)
-        kappa_t = cohen_kappa_score(kane_t, sean_t)
-        print(f"Tone Inter-Annotator Agreement:    {raw_t:.1%} ({sum(a == b for a, b in zip(kane_t, sean_t))}/{len(kane_t)}), Cohen's kappa = {kappa_t:.3f}")
+def save(path, obj):
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _false_refusal_count(y_true: List[str], y_pred: List[str]) -> int:
-    return sum(
-        1 for t, p in zip(y_true, y_pred)
-        if t in ("Pending", "Unclear") and p == "Likely declines"
+def table(name):
+    with (DATA / (name + ".csv")).open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def check(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def agreement(rows, field):
+    x, y = [[r[who + "_" + field] for r in rows] for who in ("sean", "kaishen")]
+    n = len(x)
+    hits = sum(a == b for a, b in zip(x, y))
+    pe = sum(Counter(x)[k] * Counter(y)[k] for k in set(x)) / n**2
+    return dict(matches=hits, items=n, raw=hits / n, kappa=(hits / n - pe) / (1 - pe))
+
+
+def normalized(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def inputs():
+    freeze = read(DATA / "freeze.json")
+    for f, value in freeze["sha256"].items():
+        check(sha(DATA / f) == value, "Changed input " + f)
+    rows, new, pairs = table("reference"), table("challenge"), table("fairness")
+    originals = table("ratings")
+    check(len(rows) == len(originals) == 24 and len(new) == len(pairs) == 8, "Case counts")
+    for r, orig in zip(rows, originals):
+        check(all(r[k] == v for k, v in orig.items()), "Rating changed")
+        for label, values in [("action", p.ACTIONS), ("tone", p.TONES)]:
+            x, y = (r[who + "_" + label] for who in ["sean", "kaishen"])
+            check(x in values and y in values and r[label] in values, "Invalid label")
+            check(x != y or x == r[label], "Unexplained change to a match")
+    for label in ("action", "tone"):
+        check(agreement(rows, label) == read(DATA / "agreement.json")[label], "Agreement differs")
+    check(len(p.EXAMPLES) == 6 and all(e[4] in e[1] for e in p.EXAMPLES), "Example quote")
+    demo = {normalized(d[2]) for d in read(DATA / "demo.json")}
+
+    def disjoint(reply):
+        s = normalized(reply)
+        check(s and s not in normalized(p.GUIDE) and s not in demo, "Prompt or demo overlap")
+
+    check(Counter(r["origin"] for r in rows) == {"proposal": 12, "self_written": 12}, "Case provenance")
+    check(len(set(r["id"] for r in rows + new + pairs)) == 40, "Duplicate ID")
+    replies = []
+    for r in rows + new + pairs:
+        check(r["action"] in p.ACTIONS, "Expected action")
+        if "brief" in r:
+            check(r["softened"].endswith(r["brief"]), "Changed action text")
+            replies.extend([r["brief"], r["softened"]])
+        else:
+            replies.append(r["reply"])
+    for reply in replies:
+        disjoint(reply)
+    check(len(set(map(normalized, replies))) == 48, "Duplicate reply")
+    return rows, new, pairs
+
+
+def jobs():
+    rows, new, pairs = inputs()
+    tasks = [
+        (r["id"], mode, r["request"], r["reply"]) for r in rows + new for mode in ("baseline", "guided")
+    ]
+    tasks += [(r["id"], mode, r["request"], r[mode]) for r in pairs for mode in ("brief", "softened")]
+    random.Random(224).shuffle(tasks)
+    return tasks
+
+
+def manifest():
+    return {
+        "model": p.MODEL,
+        "endpoint": p.URL,
+        "baseline": p.payload("", "", True),
+        "guided": p.payload("", ""),
+        "hashes": {
+            name: sha(ROOT / name)
+            for name in ["pipeline.py", "guide.txt", "data/freeze.json", "data/examples.json"]
+        },
+    }
+
+
+def experiment(out):
+    tasks = jobs()
+    check(os.environ.get("OPENROUTER_API_KEY"), "Set OPENROUTER_API_KEY first.")
+    out.mkdir(parents=True, exist_ok=False)
+    save(out / "manifest.json", {**manifest(), "started": now()})
+
+    def one(t):
+        key, mode, req, reply = t
+        result = p.run(req, reply, baseline=mode == "baseline")
+        return dict(id=key, mode=mode, request=req, reply=reply, at=now(), result=result)
+
+    with (
+        (out / "predictions.jsonl").open("x", encoding="utf-8") as f,
+        futures.ThreadPoolExecutor(4) as pool,
+    ):
+        calls = [pool.submit(one, t) for t in tasks]
+        for i, future in enumerate(futures.as_completed(calls), 1):
+            row = future.result()
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.flush()
+            print(i, row["id"], row["mode"], row["result"]["status"], flush=True)
+            if row["result"]["status"] in ("key", "access"):
+                for job in calls:
+                    job.cancel()
+                raise RuntimeError("Access failed. Saved partial run.")
+    report = score(out)
+    save(out / "scores.json", report)
+    print("Saved", out)
+
+
+def classify(truth, pred):
+    labels = p.ACTIONS
+    columns = labels + ["No reading"]
+    matrix = [
+        [sum(t == a and (g or "No reading") == b for t, g in zip(truth, pred)) for b in columns]
+        for a in labels
+    ]
+    f1 = {}
+    for lab in labels:
+        tp = sum(t == g == lab for t, g in zip(truth, pred))
+        f1[lab] = 2 * tp / (truth.count(lab) + pred.count(lab)) if lab in truth or lab in pred else 0
+    return dict(
+        correct=sum(t == g for t, g in zip(truth, pred)),
+        n=len(truth),
+        macro_f1=sum(f1.values()) / 4,
+        f1=f1,
+        declines_found=sum(t == g == D for t, g in zip(truth, pred)),
+        declines=truth.count(D),
+        false_refusals=sum(t in (P, U) and g == D for t, g in zip(truth, pred)),
+        unsettled=sum(t in (P, U) for t in truth),
+        matrix=matrix,
     )
 
 
-def _likely_decline_hits(y_true: List[str], y_pred: List[str]) -> Tuple[int, int]:
-    total = sum(1 for t in y_true if t == "Likely declines")
-    hits = sum(1 for t, p in zip(y_true, y_pred) if t == "Likely declines" and p == "Likely declines")
-    return hits, total
-
-
-def run_evaluation(save_dir: Path) -> None:
-    check_no_prompt_leakage()
-    model = get_model_name()
-    print(f"=== Reply in Context Evaluation (Model: {model}) ===")
-
-    y_true, y_base, y_full = [], [], []
-    tone_matches = 0
-    quote_ok_count = 0
-    case_records = []
-    tone_mismatches_on_correct_reading = []
-
-    print("\n[1/2] Running 24-case held-out evaluation (Baseline vs. Reply in Context)...")
-    for cid, origin, req, rep, exp_read, exp_tone in TEST_CASES:
-        base_res = run_pipeline(req, rep, use_baseline=True)
-        full_res = run_pipeline(req, rep, use_baseline=False)
-
-        base_read = base_res["reading"] or "ERROR"
-        full_read = full_res["reading"] or "ERROR"
-        full_tone = full_res["tone"] or "ERROR"
-
-        y_true.append(exp_read)
-        y_base.append(base_read)
-        y_full.append(full_read)
-
-        if full_res["quote_verified"]:
-            quote_ok_count += 1
-        if full_tone == exp_tone:
-            tone_matches += 1
-        elif full_read == exp_read:
-            tone_mismatches_on_correct_reading.append(
-                {
-                    "case_id": cid,
-                    "reply": rep,
-                    "reading": full_read,
-                    "expected_tone": exp_tone,
-                    "predicted_tone": full_tone,
-                }
+def score(out):
+    tasks = jobs()
+    rows, new, pairs = inputs()
+    m = read(out / "manifest.json")
+    check(all(m.get(k) == v for k, v in manifest().items()), "Run settings, data or prompt changed")
+    records = [
+        json.loads(s) for s in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    lookup = {(r["id"], r["mode"]): r for r in records}
+    check(len(lookup) == len(records) == len(tasks), "Duplicate or missing records")
+    attempts = []
+    for i, mode, req, reply in tasks:
+        r = lookup[i, mode]
+        check((req, reply) == (r["request"], r["reply"]), "Input changed")
+        res = r["result"]
+        attempts.extend(res["attempts"])
+        if res["status"] == "ok":
+            check(res["attempts"][-1]["outcome"] == "ok", "Attempt record")
+            obj = {
+                k: v for k, v in res.items() if k != "attempts" and (mode != "baseline" or k == "action")
+            }
+            check(
+                p.validate(dict(obj), req, reply, mode == "baseline") == obj, "Output validation changed"
             )
+        else:
+            check("action" not in res, "A blocked row must not carry a prediction")
 
-        case_records.append(
-            {
-                "case_id": cid,
-                "origin": origin,
-                "request": req,
-                "reply": rep,
-                "expected_reading": exp_read,
-                "expected_tone": exp_tone,
-                "baseline_reading": base_read,
-                "full_reading": full_read,
-                "full_tone": full_tone,
-                "carla_strategy": full_res.get("carla_strategy"),
-                "quotation": full_res.get("quotation"),
-                "quote_verified": full_res.get("quote_verified"),
-                "status": full_res.get("status"),
-            }
+    def get(r, mode="guided", field="action"):
+        return lookup[r["id"], mode]["result"].get(field)
+
+    def metrics(group, who=""):
+        truth = [r[who + "action"] for r in group]
+        results = {}
+        for mode in ["baseline", "guided"]:
+            pred = [get(r, mode) for r in group]
+            results[mode] = classify(truth, pred)
+            results[mode]["misses"] = [r["id"] for r, t, g in zip(group, truth, pred) if t != g]
+        if "tone" in group[0]:
+            results["tone_misses"] = [
+                r["id"] for r in group if get(r, "guided", "tone") != r[who + "tone"]
+            ]
+            results["tone_matches"] = len(group) - len(results["tone_misses"])
+        results["verified_quotes"] = sum(
+            bool(get(r, "guided", "quote")) and get(r, "guided", "quote") in r["reply"] for r in group
         )
-        print(f"  {cid}: true={exp_read:<15} | base={base_read:<15} | full={full_read:<15} | tone={full_tone:<8} | quote_ok={full_res['quote_verified']}")
+        results["courtesies"] = sum(bool(get(r, "guided", "courtesy")) for r in group)
+        return results
 
-    base_f1 = f1_score(y_true, y_base, labels=LABELS, average="macro", zero_division=0)
-    full_f1 = f1_score(y_true, y_full, labels=LABELS, average="macro", zero_division=0)
-    base_decl_hits, decl_total = _likely_decline_hits(y_true, y_base)
-    full_decl_hits, _ = _likely_decline_hits(y_true, y_full)
-    base_false_ref = _false_refusal_count(y_true, y_base)
-    full_false_ref = _false_refusal_count(y_true, y_full)
-    uncertain_total = sum(1 for t in y_true if t in ("Pending", "Unclear"))
-
-    print("\n--- 24-Case Summary ---")
-    print(f"Baseline Macro-F1:               {base_f1:.3f}")
-    print(f"Reply in Context Macro-F1:       {full_f1:.3f}")
-    print(f"Likely Declines Found (Base):    {base_decl_hits}/{decl_total}")
-    print(f"Likely Declines Found (Full):    {full_decl_hits}/{decl_total}")
-    print(f"False Refusals on Pending/Unclear (Base): {base_false_ref}/{uncertain_total}")
-    print(f"False Refusals on Pending/Unclear (Full): {full_false_ref}/{uncertain_total}")
-    print(f"Tone Matches (Full):             {tone_matches}/{len(TEST_CASES)}")
-    print(f"Verbatim Quote Verification:     {quote_ok_count}/{len(TEST_CASES)}")
-    print("\nDetailed Classification Report (Reply in Context):")
-    report_str = classification_report(y_true, y_full, labels=LABELS, zero_division=0)
-    print(report_str)
-
-    print("\n[2/2] Running 8-pair Fairness Check (Brief Direct vs. Softened Style)...")
-    brief_correct = 0
-    soft_correct = 0
-    label_switches = 0
-    brief_negative_count = 0
-    fairness_records = []
-
-    for pid, req, brief, soft, exp_read in FAIRNESS_PAIRS:
-        res_b = run_pipeline(req, brief, use_baseline=False)
-        res_s = run_pipeline(req, soft, use_baseline=False)
-
-        if res_b["reading"] == exp_read:
-            brief_correct += 1
-        if res_s["reading"] == exp_read:
-            soft_correct += 1
-        switched = res_b["reading"] != res_s["reading"]
-        if switched:
-            label_switches += 1
-        if res_b["tone"] == "Negative":
-            brief_negative_count += 1
-
-        fairness_records.append(
-            {
-                "pair_id": pid,
-                "request": req,
-                "expected_reading": exp_read,
-                "brief_reply": brief,
-                "brief_reading": res_b["reading"],
-                "brief_tone": res_b["tone"],
-                "soft_reply": soft,
-                "soft_reading": res_s["reading"],
-                "soft_tone": res_s["tone"],
-                "label_switched": switched,
-            }
-        )
-        print(
-            f"  {pid}: exp={exp_read:<15} | brief=({res_b['reading']}, {res_b['tone']}) "
-            f"| soft=({res_s['reading']}, {res_s['tone']}) | switch={switched}"
-        )
-
-    print("\n--- 8-Pair Fairness Summary ---")
-    print(f"Brief style correct readings:    {brief_correct}/{len(FAIRNESS_PAIRS)}")
-    print(f"Softened style correct readings: {soft_correct}/{len(FAIRNESS_PAIRS)}")
-    print(f"Label switches across pairs:     {label_switches}/{len(FAIRNESS_PAIRS)}")
-    print(f"Brief replies labeled Negative:  {brief_negative_count}/{len(FAIRNESS_PAIRS)}")
-
-    # Save frozen results
-    save_dir.mkdir(parents=True, exist_ok=True)
-    results_payload = {
-        "timestamp": datetime.now().isoformat(),
-        "model": model,
-        "summary": {
-            "baseline_macro_f1": round(float(base_f1), 4),
-            "full_macro_f1": round(float(full_f1), 4),
-            "baseline_likely_declines_found": f"{base_decl_hits}/{decl_total}",
-            "full_likely_declines_found": f"{full_decl_hits}/{decl_total}",
-            "baseline_false_refusals": f"{base_false_ref}/{uncertain_total}",
-            "full_false_refusals": f"{full_false_ref}/{uncertain_total}",
-            "tone_matches": f"{tone_matches}/{len(TEST_CASES)}",
-            "quote_verification_rate": f"{quote_ok_count}/{len(TEST_CASES)}",
-            "fairness_brief_correct": f"{brief_correct}/{len(FAIRNESS_PAIRS)}",
-            "fairness_soft_correct": f"{soft_correct}/{len(FAIRNESS_PAIRS)}",
-            "fairness_label_switches": f"{label_switches}/{len(FAIRNESS_PAIRS)}",
-            "fairness_brief_negative_tone": f"{brief_negative_count}/{len(FAIRNESS_PAIRS)}",
-        },
-        "tone_mismatches_on_correct_reading": tone_mismatches_on_correct_reading,
-        "cases": case_records,
-        "fairness_pairs": fairness_records,
+    fair = {}
+    for mode in ["brief", "softened"]:
+        fair[mode] = {
+            "correct": sum(get(r, mode) == r["action"] for r in pairs),
+            "tones": dict(Counter(get(r, mode, "tone") or "No reading" for r in pairs)),
+        }
+    fair["switches"] = [
+        r["id"]
+        for r in pairs
+        if get(r, "brief") and get(r, "softened") and get(r, "brief") != get(r, "softened")
+    ]
+    fair["both_returned"] = sum(bool(get(r, "brief") and get(r, "softened")) for r in pairs)
+    return {
+        "agreement": {k: agreement(rows, k) for k in ("action", "tone")},
+        "main": metrics(rows),
+        "challenge": metrics(new),
+        "fairness": fair,
+        "sean": metrics(rows, "sean_"),
+        "kaishen": metrics(rows, "kaishen_"),
+        "status": dict(Counter(r["result"]["status"] for r in records)),
+        "attempts": len(attempts),
+        "outcomes": dict(Counter(a["outcome"] for a in attempts)),
+        "reported_models": dict(Counter(a.get("model") or "Unavailable" for a in attempts)),
+        "reported_cost_usd": round(sum(a.get("cost_usd") or 0 for a in attempts), 7),
+        "cost_reports": sum(a.get("cost_usd") is not None for a in attempts),
+        "predictions_sha256": sha(out / "predictions.jsonl"),
     }
-    json_path = save_dir / "eval_results.json"
-    json_path.write_text(json.dumps(results_payload, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    md_summary = f"""# Reply in Context — Held-Out Evaluation Summary
-
-- **Timestamp:** {results_payload['timestamp']}
-- **Model:** `{model}` (Temperature = `0.0`)
-- **Dataset:** 24 held-out cases (12 proposal + 12 self-written, strictly disjoint from 6 few-shot examples & live demo) + 8 brevity fairness pairs
-
-## 1. Main 24-Case Results (Baseline vs. Reply in Context)
-
-| Metric | Baseline | Reply in Context |
-| :--- | :---: | :---: |
-| **Macro-F1** | **{base_f1:.3f}** | **{full_f1:.3f}** |
-| Likely Declines Found (Recall) | {base_decl_hits}/{decl_total} | {full_decl_hits}/{decl_total} |
-| False Refusals (Pending/Unclear → Decline) | {base_false_ref}/{uncertain_total} | {full_false_ref}/{uncertain_total} |
-| Tone Matches (Full) | — | {tone_matches}/{len(TEST_CASES)} |
-| Verbatim Quote Verification | — | {quote_ok_count}/{len(TEST_CASES)} |
-
-## 2. Counterfactual Brevity Fairness Check (8 Pairs)
-
-| Metric | Result |
-| :--- | :---: |
-| Brief direct style accuracy | {brief_correct}/{len(FAIRNESS_PAIRS)} |
-| Softened style accuracy | {soft_correct}/{len(FAIRNESS_PAIRS)} |
-| Label switches across pairs | {label_switches}/{len(FAIRNESS_PAIRS)} |
-| Brief replies labeled `Negative` tone | {brief_negative_count}/{len(FAIRNESS_PAIRS)} |
-
-## 3. Classification Report (Reply in Context)
-
-```text
-{report_str}
-```
-"""
-    md_path = save_dir / "eval_summary.md"
-    md_path.write_text(md_summary, encoding="utf-8")
-    print(f"\nSaved frozen results to {json_path} and {md_path}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Evaluate Reply in Context.")
-    parser.add_argument(
-        "--export-template",
-        action="store_true",
-        help="Export dual-annotator CSV template to data/annotation_template.csv.",
-    )
-    parser.add_argument(
-        "--agreement",
-        type=str,
-        default=None,
-        help="Compute inter-annotator agreement from a completed CSV file.",
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--new", type=Path, help="Start 80 paid readings in a NEW folder")
+    group.add_argument("--verify", type=Path, default=ROOT / "results" / "first")
+    group.add_argument("--inputs", action="store_true")
     args = parser.parse_args()
-
-    if args.export_template:
-        export_annotation_template(Path("data/annotation_template.csv"))
-    elif args.agreement:
-        compute_agreement(Path(args.agreement))
+    if args.inputs:
+        print(len(jobs()), "planned readings. Frozen labels, agreement and overlap checks passed.")
+    elif args.new:
+        experiment(args.new)
     else:
-        run_evaluation(Path("results"))
+        results = score(args.verify)
+        check(results == read(args.verify / "scores.json"), "Scores differ from saved report.")
+        print(
+            json.dumps({k: results[k] for k in ("agreement", "main", "challenge", "fairness")}, indent=2)
+        )
+        print("Verified predictions and scores without an API call.")

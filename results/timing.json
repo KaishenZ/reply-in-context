@@ -1,0 +1,174 @@
+{
+  "at": "2026-12-18T08:28:40.587810+00:00",
+  "model": "qwen/qwen3.6-plus",
+  "rows": [
+    {
+      "id": "T1",
+      "request": "Stay for rehearsal?",
+      "reply": "If it ends by five, I can stay.",
+      "raw": {
+        "status": "ok",
+        "action": "Pending",
+        "tone": "Neutral",
+        "quote": "If it ends by five, I can stay.",
+        "courtesy": "",
+        "why": "The commitment depends on the rehearsal ending time.",
+        "follow": "We aim to finish by five; does that work for you?",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1001,
+            "output_tokens": 91,
+            "outcome": "ok"
+          }
+        ]
+      },
+      "display": {
+        "status": "ok",
+        "action": "Pending",
+        "tone": "Neutral",
+        "quote": "If it ends by five, I can stay.",
+        "courtesy": "",
+        "why": "The commitment depends on the rehearsal ending time.",
+        "follow": "No rush. Could you let me know once you’re sure either way?",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1001,
+            "output_tokens": 91,
+            "outcome": "ok"
+          }
+        ],
+        "display_rule": "local_suggestion"
+      }
+    },
+    {
+      "id": "T2",
+      "request": "Rehearsal finishes at five. Can you stay?",
+      "reply": "Yes, five works for me. I'll stay.",
+      "raw": {
+        "status": "ok",
+        "action": "Accepts",
+        "tone": "Positive",
+        "quote": "I'll stay.",
+        "courtesy": "",
+        "why": "The writer explicitly confirms availability and commitment to stay after the rehearsal.",
+        "follow": "Thanks for confirming you can stay until five.",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1010,
+            "output_tokens": 86,
+            "outcome": "ok"
+          }
+        ]
+      },
+      "display": {
+        "status": "ok",
+        "action": "Accepts",
+        "tone": "Positive",
+        "quote": "I'll stay.",
+        "courtesy": "",
+        "why": "The writer explicitly confirms availability and commitment to stay after the rehearsal.",
+        "follow": "Thanks for confirming. See you then!",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1010,
+            "output_tokens": 86,
+            "outcome": "ok"
+          }
+        ],
+        "display_rule": "local_suggestion"
+      }
+    },
+    {
+      "id": "T3",
+      "request": "Rehearsal finishes at five. Can you stay?",
+      "reply": "My bus leaves at 4:45, so I can't stay.",
+      "raw": {
+        "status": "ok",
+        "action": "Likely declines",
+        "tone": "Neutral",
+        "quote": "I can't stay.",
+        "courtesy": "",
+        "why": "The stated bus time creates a direct conflict with staying after five.",
+        "follow": "Thanks for letting us know; we will see you at the next rehearsal.",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1015,
+            "output_tokens": 94,
+            "outcome": "ok"
+          }
+        ]
+      },
+      "display": {
+        "status": "ok",
+        "action": "Likely declines",
+        "tone": "Neutral",
+        "quote": "I can't stay.",
+        "courtesy": "",
+        "why": "The stated bus time creates a direct conflict with staying after five.",
+        "follow": "Thanks for letting me know. I appreciate the update.",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1015,
+            "output_tokens": 94,
+            "outcome": "ok"
+          }
+        ],
+        "display_rule": "local_suggestion"
+      }
+    },
+    {
+      "id": "T4",
+      "request": "Rehearsal finishes at five. Can you stay?",
+      "reply": "Thanks for the update.",
+      "raw": {
+        "status": "ok",
+        "action": "Unclear",
+        "tone": "Neutral",
+        "quote": "Thanks for the update.",
+        "courtesy": "Thanks for the update.",
+        "why": "Acknowledgment of information does not confirm staying or leaving.",
+        "follow": "Please let us know if you can stay after five.",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1004,
+            "output_tokens": 92,
+            "outcome": "ok"
+          }
+        ]
+      },
+      "display": {
+        "status": "ok",
+        "action": "Unclear",
+        "tone": "Neutral",
+        "quote": "Thanks for the update.",
+        "courtesy": "Thanks for the update.",
+        "why": "Acknowledgment of information does not confirm staying or leaving.",
+        "follow": "Would you like to join us? It’s fine if you’re still deciding.",
+        "needs_context": false,
+        "attempts": [
+          {
+            "model": "qwen/qwen3.6-plus",
+            "input_tokens": 1004,
+            "output_tokens": 92,
+            "outcome": "ok"
+          }
+        ],
+        "display_rule": "local_suggestion"
+      }
+    }
+  ]
+}

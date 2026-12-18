@@ -1,0 +1,13 @@
+{
+  "frozen": "2026-12-18T16:05:34.064662+08:00",
+  "sha256": {
+    "agreement.json": "ae4c2bd022d8ff3d5f009f30d701c8af7dd2fdb504734a92f10fb37329ad9820",
+    "challenge.csv": "f3be0018e486d9bb8cfc8347b5cbdf0fb4d62a9aa46e9dce6f5db1fc47c58810",
+    "demo.json": "87dde999e81c71cdbb0d6fbaab8610cf6b0f355f89f0f233e06b9f546932e087",
+    "examples.json": "9bff5fd03f69a51d27cac0cc87f8b6f01330b5f174c1b9c0cd52c240ef9d3af7",
+    "fairness.csv": "ed2eda82ba41c17dbf6601e26173be3e3c5ab2462339f246e9cf359d41d617f0",
+    "ratings.csv": "f9e76c152a74338d856898332dfa88971d44e761041286f9b9fe56048a4ae8d0",
+    "reference.csv": "3d8eef386319b68c4f7e054c13d8745b895eede88ba311912d3bb2dd2458577a"
+  },
+  "method": "Dec 18 follow-up ratings. Preserve all matching decisions. AI-assisted rule adjudication for five disputed rows before new calls. No claim of joint consensus. Challenge and style expectations are constructed tests, not human ratings."
+}

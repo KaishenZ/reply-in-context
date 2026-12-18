@@ -1,0 +1,7 @@
+{
+  "started": "2026-12-18T08:26:54.997847+00:00",
+  "case_hash": "202e60f5654025e0a4c515824f83e73ceada25124013f4a793918b7d3e907005",
+  "display_hash": "53b86e27f79f1d2e63a2f7bd6e7451f9ae718fd20c5b20ab409be41b77dd8d8b",
+  "model": "qwen/qwen3.6-plus",
+  "guide": "4df7c003fda3e25c466a744fea5b502c74922becce27bded730c30dc04d07fff"
+}

@@ -2,7 +2,7 @@
 Build a minimalist, academic-style English PowerPoint deck for WOC 224:
 Reply in Context — Reading polite refusals in student group chats.
 
-Reads frozen evaluation results directly from results/eval_results.json.
+Reads frozen evaluation results directly from archive/dec09.json.
 """
 
 import json
@@ -19,7 +19,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
-RESULTS_JSON = ROOT / "results" / "eval_results.json"
+RESULTS_JSON = ROOT / "archive" / "dec09.json"
 OUT_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = OUT_DIR / "assets"
 ASSETS_DIR.mkdir(parents=True, exist_ok=True)

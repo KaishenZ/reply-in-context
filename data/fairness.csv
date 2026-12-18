@@ -1,0 +1,9 @@
+id,request,brief,softened,action
+F01,Can you book the media booth?,I'll reserve it.,Thanks for asking! I'll reserve it.,Accepts
+F02,Can you join the campus walk?,Save me a spot.,Thanks for including me! Save me a spot.,Accepts
+F03,Could you host the debate?,I'll pass on hosting.,Thanks for thinking of me! I'll pass on hosting.,Likely declines
+F04,Free to rehearse at 10?,My exam runs from 9 to 11.,Thanks for checking! My exam runs from 9 to 11.,Likely declines
+F05,Can you bring a tripod?,Only if the equipment desk opens.,Thanks for checking! Only if the equipment desk opens.,Pending
+F06,Will you come to the film night?,I'll confirm after practice.,Thanks for inviting me! I'll confirm after practice.,Pending
+F07,Can you write captions for the video?,How many clips are there?,Thanks for asking! How many clips are there?,Unclear
+F08,Could you come to the picnic at noon?,My lecture ends at ten.,Thanks for the invitation! My lecture ends at ten.,Unclear
